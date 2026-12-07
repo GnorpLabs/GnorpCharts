@@ -45,7 +45,7 @@ spec:
             - name: GRAPH_EXTRACTION_ENABLED
               value: {{ .Values.env.GRAPH_EXTRACTION_ENABLED | quote }}
             {{- end }}
-            {{- if and .Values.providerSecrets.existingSecret .Values.provider.env }}
+            {{- if and (or .Values.providerSecrets.existingSecret .Values.providerSecrets.create) .Values.provider.env }}
             {{- range $key, $value := .Values.provider.env }}
             - name: {{ $key }}
               value: {{ $value | quote }}
@@ -55,7 +55,7 @@ spec:
             - name: {{ .name }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ $.Values.providerSecrets.existingSecret }}
+                  name: {{ $.Values.providerSecrets.existingSecret | default (printf "%s-llm" (include "agentmemory.fullname" $)) }}
                   key: {{ .key | default .name }}
                   optional: {{ .optional | default true }}
             {{- end }}
@@ -155,7 +155,7 @@ spec:
             - name: GRAPH_EXTRACTION_ENABLED
               value: {{ .Values.env.GRAPH_EXTRACTION_ENABLED | quote }}
             {{- end }}
-            {{- if and .Values.providerSecrets.existingSecret .Values.provider.env }}
+            {{- if and (or .Values.providerSecrets.existingSecret .Values.providerSecrets.create) .Values.provider.env }}
             {{- range $key, $value := .Values.provider.env }}
             - name: {{ $key }}
               value: {{ $value | quote }}
@@ -165,7 +165,7 @@ spec:
             - name: {{ .name }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ $.Values.providerSecrets.existingSecret }}
+                  name: {{ $.Values.providerSecrets.existingSecret | default (printf "%s-llm" (include "agentmemory.fullname" $)) }}
                   key: {{ .key | default .name }}
                   optional: {{ .optional | default true }}
             {{- end }}
