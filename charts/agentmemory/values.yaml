@@ -208,13 +208,48 @@ env:
   # When auth is enabled, the viewer can bind to all interfaces.
   # When disabled, viewer binds loopback only (requires socat sidecar).
   AGENTMEMORY_VIEWER_HOST: "0.0.0.0"
+  # Knowledge graph extraction. Needs an LLM provider (see providerSecrets
+  # below); without one the graph tools answer "Knowledge graph not enabled".
+  # Set "false" explicitly to keep the zero-LLM BM25-only mode.
+  GRAPH_EXTRACTION_ENABLED: "true"
 
-# TODO: wire optional LLM/embedding provider keys (ANTHROPIC_API_KEY,
-# OPENAI_API_KEY, GEMINI_API_KEY, VOYAGE_API_KEY, etc.) via an
-# existingSecret reference once needed. Intentionally left out of v1 --
-# agentmemory runs in BM25-only / zero-external-call mode without them.
-# providerSecrets:
-#   existingSecret: ""
+# LLM provider wiring: the main container and the mcp-bridge sidecar both
+# read agentmemory's env (GRAPH_EXTRACTION, AGENTMEMORY_LLM_PROVIDER,
+# consolidation), so both need the provider config and the API key secret.
+#
+# providerSecrets.envVars maps each secret KEY to an env var name via
+# secretKeyRef -- one entry per key, because agentmemory reads individual
+# env vars (OPENAI_API_KEY, ...), not a single blob. `optional: true` (the
+# default) keeps the pod starting when a key is absent, so one Secret can
+# hold several providers and only the configured one is used.
+#
+# With providerSecrets.existingSecret set, provider.env is injected too:
+# AGENTMEMORY_LLM_PROVIDER selects the backend (openai-compatible endpoint
+# via OPENAI_BASE_URL works without a new provider account, e.g. an
+# internal gateway).
+providerSecrets:
+  existingSecret: ""
+  envVars: []
+    # - name: OPENAI_API_KEY
+    #   key: OPENAI_API_KEY   # optional; defaults to name
+    #   optional: true
+  # Chart-managed provider Secret (alternative to existingSecret). When
+  # `create: true`, the chart renders a Secret named <release>-llm from
+  # `keys`. Each value may be a literal or a __TOKEN__ placeholder that
+  # qetza/replacetokens-action substitutes at deploy time (same mechanism
+  # as auth.secret / __AGENTMEMORY_SECRET__). The deployment then
+  # secretKeyRefs this Secret for each envVar whose name matches a key.
+  # Set this instead of creating the Secret by hand.
+  create: false
+  keys: {}
+    # OPENAI_API_KEY: "__OPENAI_API_KEY__"
+provider:
+  env:
+    AGENTMEMORY_LLM_PROVIDER: "openai"
+    # OPENAI_BASE_URL / OPENAI_MODEL / OPENAI_EMBEDDING_MODEL are plain,
+    # non-secret config; set them here.
+    # OPENAI_BASE_URL: ""
+    # OPENAI_MODEL: ""
 
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious
