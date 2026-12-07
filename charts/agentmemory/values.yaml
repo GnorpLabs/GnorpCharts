@@ -217,9 +217,11 @@ env:
 # read agentmemory's env (GRAPH_EXTRACTION, AGENTMEMORY_LLM_PROVIDER,
 # consolidation), so both need the provider config and the API key secret.
 #
-# providerSecrets.existingSecret must be a K8s Secret in this namespace with
-# key(s) such as OPENAI_API_KEY (and optionally ANTHROPIC_API_KEY,
-# GEMINI_API_KEY, VOYAGE_API_KEY). The key is referenced, never stored here.
+# providerSecrets.envVars maps each secret KEY to an env var name via
+# secretKeyRef -- one entry per key, because agentmemory reads individual
+# env vars (OPENAI_API_KEY, ...), not a single blob. `optional: true` (the
+# default) keeps the pod starting when a key is absent, so one Secret can
+# hold several providers and only the configured one is used.
 #
 # With providerSecrets.existingSecret set, provider.env is injected too:
 # AGENTMEMORY_LLM_PROVIDER selects the backend (openai-compatible endpoint
@@ -227,12 +229,15 @@ env:
 # internal gateway).
 providerSecrets:
   existingSecret: ""
+  envVars: []
+    # - name: OPENAI_API_KEY
+    #   key: OPENAI_API_KEY   # optional; defaults to name
+    #   optional: true
 provider:
   env:
     AGENTMEMORY_LLM_PROVIDER: "openai"
     # OPENAI_BASE_URL / OPENAI_MODEL / OPENAI_EMBEDDING_MODEL are plain,
-    # non-secret config; set them here (or in providerSecrets via a Secret
-    # with a `llm-env` key consumed through envFrom).
+    # non-secret config; set them here.
     # OPENAI_BASE_URL: ""
     # OPENAI_MODEL: ""
 

@@ -51,13 +51,13 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.providerSecrets.existingSecret }}
-            - name: LLM_PROVIDER_ENV
+            {{- range .Values.providerSecrets.envVars }}
+            - name: {{ .name }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.providerSecrets.existingSecret }}
-                  key: {{ .Values.providerSecrets.envKey | default "llm-env" }}
-                  optional: true
+                  name: {{ $.Values.providerSecrets.existingSecret }}
+                  key: {{ .key | default .name }}
+                  optional: {{ .optional | default true }}
             {{- end }}
             {{- if .Values.auth.enabled }}
             - name: AGENTMEMORY_SECRET
@@ -161,13 +161,13 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
             {{- end }}
-            {{- if .Values.providerSecrets.existingSecret }}
-            - name: LLM_PROVIDER_ENV
+            {{- range .Values.providerSecrets.envVars }}
+            - name: {{ .name }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.providerSecrets.existingSecret }}
-                  key: {{ .Values.providerSecrets.envKey | default "llm-env" }}
-                  optional: true
+                  name: {{ $.Values.providerSecrets.existingSecret }}
+                  key: {{ .key | default .name }}
+                  optional: {{ .optional | default true }}
             {{- end }}
             {{- if .Values.auth.enabled }}
             # Same bearer token the main container uses. The stdio MCP shim
