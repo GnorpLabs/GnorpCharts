@@ -208,13 +208,33 @@ env:
   # When auth is enabled, the viewer can bind to all interfaces.
   # When disabled, viewer binds loopback only (requires socat sidecar).
   AGENTMEMORY_VIEWER_HOST: "0.0.0.0"
+  # Knowledge graph extraction. Needs an LLM provider (see providerSecrets
+  # below); without one the graph tools answer "Knowledge graph not enabled".
+  # Set "false" explicitly to keep the zero-LLM BM25-only mode.
+  GRAPH_EXTRACTION_ENABLED: "true"
 
-# TODO: wire optional LLM/embedding provider keys (ANTHROPIC_API_KEY,
-# OPENAI_API_KEY, GEMINI_API_KEY, VOYAGE_API_KEY, etc.) via an
-# existingSecret reference once needed. Intentionally left out of v1 --
-# agentmemory runs in BM25-only / zero-external-call mode without them.
-# providerSecrets:
-#   existingSecret: ""
+# LLM provider wiring: the main container and the mcp-bridge sidecar both
+# read agentmemory's env (GRAPH_EXTRACTION, AGENTMEMORY_LLM_PROVIDER,
+# consolidation), so both need the provider config and the API key secret.
+#
+# providerSecrets.existingSecret must be a K8s Secret in this namespace with
+# key(s) such as OPENAI_API_KEY (and optionally ANTHROPIC_API_KEY,
+# GEMINI_API_KEY, VOYAGE_API_KEY). The key is referenced, never stored here.
+#
+# With providerSecrets.existingSecret set, provider.env is injected too:
+# AGENTMEMORY_LLM_PROVIDER selects the backend (openai-compatible endpoint
+# via OPENAI_BASE_URL works without a new provider account, e.g. an
+# internal gateway).
+providerSecrets:
+  existingSecret: ""
+provider:
+  env:
+    AGENTMEMORY_LLM_PROVIDER: "openai"
+    # OPENAI_BASE_URL / OPENAI_MODEL / OPENAI_EMBEDDING_MODEL are plain,
+    # non-secret config; set them here (or in providerSecrets via a Secret
+    # with a `llm-env` key consumed through envFrom).
+    # OPENAI_BASE_URL: ""
+    # OPENAI_MODEL: ""
 
 resources: {}
   # We usually recommend not to specify default resources and to leave this as a conscious

@@ -41,6 +41,24 @@ spec:
               value: {{ .Values.env.TZ | quote }}
             - name: VIEWER_ALLOWED_HOSTS
               value: {{ .Values.env.VIEWER_ALLOWED_HOSTS | quote }}
+            {{- if .Values.env.GRAPH_EXTRACTION_ENABLED }}
+            - name: GRAPH_EXTRACTION_ENABLED
+              value: {{ .Values.env.GRAPH_EXTRACTION_ENABLED | quote }}
+            {{- end }}
+            {{- if and .Values.providerSecrets.existingSecret .Values.provider.env }}
+            {{- range $key, $value := .Values.provider.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.providerSecrets.existingSecret }}
+            - name: LLM_PROVIDER_ENV
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.providerSecrets.existingSecret }}
+                  key: {{ .Values.providerSecrets.envKey | default "llm-env" }}
+                  optional: true
+            {{- end }}
             {{- if .Values.auth.enabled }}
             - name: AGENTMEMORY_SECRET
               valueFrom:
@@ -131,6 +149,26 @@ spec:
           env:
             - name: TZ
               value: {{ .Values.env.TZ | quote }}
+            {{- if .Values.env.GRAPH_EXTRACTION_ENABLED }}
+            # Graph extraction config must match the main container: the stdio
+            # MCP shim runs inside this sidecar's `agentmemory mcp` child.
+            - name: GRAPH_EXTRACTION_ENABLED
+              value: {{ .Values.env.GRAPH_EXTRACTION_ENABLED | quote }}
+            {{- end }}
+            {{- if and .Values.providerSecrets.existingSecret .Values.provider.env }}
+            {{- range $key, $value := .Values.provider.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.providerSecrets.existingSecret }}
+            - name: LLM_PROVIDER_ENV
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.providerSecrets.existingSecret }}
+                  key: {{ .Values.providerSecrets.envKey | default "llm-env" }}
+                  optional: true
+            {{- end }}
             {{- if .Values.auth.enabled }}
             # Same bearer token the main container uses. The stdio MCP shim
             # authenticates to the in-pod REST API on localhost:3111 with it.
