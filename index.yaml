@@ -3,6 +3,16 @@ entries:
   agentmemory:
   - apiVersion: v2
     appVersion: latest
+    created: "2026-12-07T21:40:30.940286045Z"
+    description: Persistent memory server for AI coding agents (iii engine + MCP)
+    digest: e2081ac1d76e571892adff46647394fcabb72e7dbc0a1715c3ee2020da11c9c2
+    name: agentmemory
+    type: application
+    urls:
+    - https://github.com/GnorpLabs/GnorpCharts/releases/download/agentmemory-0.2.1/agentmemory-0.2.1.tgz
+    version: 0.2.1
+  - apiVersion: v2
+    appVersion: latest
     created: "2026-10-23T15:18:54.902747135Z"
     description: Persistent memory server for AI coding agents (iii engine + MCP)
     digest: e4e770ea3ee214555295e58f450dfe7e5e80f78777d44df800e95f915a03c91c
@@ -441,4 +451,4 @@ entries:
     urls:
     - https://github.com/GnorpLabs/GnorpCharts/releases/download/tautulli-0.1.0/tautulli-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-26T17:42:33.988328947Z"
+generated: "2026-12-07T21:40:30.940356771Z"
