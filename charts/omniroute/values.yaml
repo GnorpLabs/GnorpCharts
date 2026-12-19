@@ -67,6 +67,37 @@ resources:
     cpu: 250m
     memory: 1024Mi
 
+# HTTP probes use OmniRoute's in-memory lifecycle endpoint (not deep monitoring health).
+# The startup budget allows slow initialization; liveness waits for sustained failure.
+probes:
+  startup:
+    enabled: true
+    path: /healthz
+    port: 20128
+    initialDelaySeconds: 0
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 60
+    successThreshold: 1
+  readiness:
+    enabled: true
+    path: /healthz
+    port: 20128
+    initialDelaySeconds: 0
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+    successThreshold: 1
+  liveness:
+    enabled: true
+    path: /healthz
+    port: 20128
+    initialDelaySeconds: 0
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+    successThreshold: 1
+
 # ── Additional Environment Variables ────────────────────────────────────────
 env: {}  # Example: { OMNI_MAX_CONCURRENT_CONNECTIONS: "50" }
 
